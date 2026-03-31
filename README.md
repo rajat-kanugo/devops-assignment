@@ -172,15 +172,6 @@ Prometheus picks these up via the Kubernetes SD config in `prometheus-config.yam
 
 ---
 
-## Security Notes
-
-- The Docker image runs as a non-root user (`appuser`) — the `Dockerfile` sets this up explicitly.
-- Sensitive values (DB password, API keys) are stored in a Kubernetes `Secret`, not hardcoded in the deployment YAML. The secret is mounted as an environment variable via `secretKeyRef`.
-- The `secret.yaml` file in this repo contains only placeholder base64 values. **Do not commit real secrets.** For a production setup, consider using [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets) or a secrets manager (AWS Secrets Manager, HashiCorp Vault).
-- Trivy scanning is part of the CI pipeline — vulnerabilities at CRITICAL/HIGH severity are reported on every build.
-
----
-
 ## Scaling
 
 The HPA (`k8s/hpa.yaml`) scales the deployment between 2 and 8 replicas based on CPU (target 60%) and memory (target 70%). A 2-minute stabilization window on scale-down prevents flapping under intermittent load spikes.
@@ -196,10 +187,3 @@ kubectl run -i --tty load-gen --rm --image=busybox --restart=Never -- \
 kubectl get hpa sample-app-hpa -n staging --watch
 ```
 
----
-
-## Known Limitations / What I'd improve with more time
-
-- The `/metrics` endpoint is hand-rolled. Swapping in the `prom-client` npm package would give proper histogram metrics for request latency and error rates.
-- No TLS on the Ingress — would add cert-manager with a Let's Encrypt issuer for a real environment.
-- The pipeline deploys by mutating a live deployment with `kubectl set image`. A Helm-based deployment or ArgoCD GitOps setup would be cleaner and give better auditability.
